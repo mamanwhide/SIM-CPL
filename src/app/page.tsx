@@ -7,12 +7,8 @@ export default function HomePage() {
       <header className="bg-white shadow-md sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg overflow-hidden">
-              <img 
-                src="https://www.unismuh.ac.id/wp-content/uploads/2022/09/cropped-logo-unismuh-official-32x32.png" 
-                alt="Logo Unismuh"
-                className="w-10 h-10 object-contain"
-              />
+            <div className="w-12 h-12 bg-gradient-to-br from-green-600 to-green-700 rounded-full flex items-center justify-center shadow-lg">
+              <span className="text-white font-bold text-xl">UM</span>
             </div>
             <div>
               <h1 className="text-xl font-bold text-gray-800">Universitas Muhammadiyah Makassar</h1>
@@ -132,7 +128,7 @@ export default function HomePage() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">Arsitektur</h3>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">Teknik Arsitektur</h3>
                 <p className="text-gray-700 text-sm mb-3">S1 Arsitektur (ARS)</p>
                 <div className="flex flex-col space-y-1 text-sm text-gray-600">
                   <div className="flex items-center justify-between">
@@ -153,7 +149,7 @@ export default function HomePage() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">Planologi</h3>
+                <h3 className="text-xl font-bold text-gray-900 mb-2"> Teknik PWK</h3>
                 <p className="text-gray-700 text-sm mb-3">S1 Perencanaan Wilayah Kota (PWK)</p>
                 <div className="flex flex-col space-y-1 text-sm text-gray-600">
                   <div className="flex items-center justify-between">
@@ -548,12 +544,8 @@ export default function HomePage() {
             {/* About */}
             <div className="md:col-span-2">
               <div className="flex items-center space-x-3 mb-4">
-                <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center overflow-hidden">
-                  <img 
-                    src="https://www.unismuh.ac.id/wp-content/uploads/2022/09/cropped-logo-unismuh-official-32x32.png" 
-                    alt="Logo Unismuh"
-                    className="w-8 h-8 object-contain"
-                  />
+                <div className="w-10 h-10 bg-gradient-to-br from-green-600 to-green-700 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold">UM</span>
                 </div>
                 <div>
                   <h3 className="font-bold text-lg">Sistem Management CPL</h3>

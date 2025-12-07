@@ -5,6 +5,7 @@
 
 import { nilaiData, mataKuliahData, cpmkData, cpmkToCplMapping, cplData, mahasiswaData } from '@/data/mockData';
 import { getAllNilai, getAllImportedMahasiswa, type NilaiMahasiswaStorage } from './nilaiStorage';
+import { convertMKCode, isOldMKCode } from './mkCodeMapping';
 
 export interface IntegratedNilai {
   mahasiswaId: string;
@@ -37,10 +38,12 @@ export function getCombinedNilaiData(): IntegratedNilai[] {
   
   // First, add all localStorage data (highest priority)
   localStorageNilai.forEach((nilai) => {
-    const key = `${nilai.mahasiswaId}-${nilai.mkKode}`;
+    // ✅ Convert old MK code to new code
+    const mkKode = convertMKCode(nilai.mkKode);
+    const key = `${nilai.mahasiswaId}-${mkKode}`;
     combined.push({
       mahasiswaId: nilai.mahasiswaId,
-      mkKode: nilai.mkKode,
+      mkKode: mkKode,
       nilaiAkhir: nilai.nilaiAkhir,
       semester: nilai.semester || 1,
       source: 'localStorage',
@@ -51,11 +54,13 @@ export function getCombinedNilaiData(): IntegratedNilai[] {
   
   // Then add mockData that's not already in localStorage
   nilaiData.forEach((nilai) => {
-    const key = `${nilai.mahasiswaId}-${nilai.mkKode}`;
+    // ✅ Convert old MK code to new code
+    const mkKode = convertMKCode(nilai.mkKode);
+    const key = `${nilai.mahasiswaId}-${mkKode}`;
     if (!processedKeys.has(key)) {
       combined.push({
         mahasiswaId: nilai.mahasiswaId,
-        mkKode: nilai.mkKode,
+        mkKode: mkKode,
         nilaiAkhir: nilai.nilaiAkhir,
         semester: nilai.semester || 1,
         source: 'mockData',
@@ -229,8 +234,21 @@ export function hitungNilaiCPLPerSemesterIntegrated(
   } = {};
   
   nilaiMKSemester.forEach((nilaiMK) => {
-    const mk = mkDiSemester.find((m) => m.kode === nilaiMK.mkKode);
-    if (!mk || !mk.cplTerkait) return;
+    // Try to find MK with converted code first
+    const convertedCode = convertMKCode(nilaiMK.mkKode);
+    let mk = mkDiSemester.find((m) => m.kode === convertedCode);
+    
+    // If not found with converted code, try original code
+    if (!mk) {
+      mk = mkDiSemester.find((m) => m.kode === nilaiMK.mkKode);
+    }
+    
+    // ✅ If MK still not found (old curriculum), skip this nilai entry
+    // This is expected for legacy data from different curriculum
+    if (!mk || !mk.cplTerkait || mk.cplTerkait.length === 0) {
+      console.log(`⚠️ MK not found or no CPL: ${nilaiMK.mkKode} (converted: ${convertedCode}) - Skipping legacy data`);
+      return;
+    }
     
     // Calculate bobot MK for each CPL it contributes to
     const bobotMKBase = 100 / (cplToMKCount[mk.cplTerkait[0]] || 1);

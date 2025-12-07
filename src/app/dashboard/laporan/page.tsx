@@ -463,7 +463,7 @@ export default function LaporanPage() {
               {laporanData.trendData && laporanData.trendData.length > 0 && (
                 <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
                   <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                    📈 Tren Capaian CPL Lintas Semester
+                    Tren Capaian CPL Lintas Semester
                   </h3>
                   <p className="text-sm text-gray-600 mb-4">
                     Grafik perkembangan rata-rata CPL dari semester 1 hingga semester aktif
