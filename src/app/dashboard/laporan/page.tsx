@@ -22,12 +22,12 @@ export default function LaporanPage() {
   // Listen to nilai updates from import
   useEffect(() => {
     const handleNilaiUpdate = (event: any) => {
-      console.log('📋 Laporan: Data nilai diupdate', event.detail);
+
       setRefreshKey(prev => prev + 1);
     };
 
     const handleStorageChange = () => {
-      console.log('💾 Laporan: LocalStorage berubah');
+
       setRefreshKey(prev => prev + 1);
     };
 
@@ -110,28 +110,36 @@ export default function LaporanPage() {
     }
 
     // Calculate overall CPL achievement across all semesters
-    const overallCPLAchievement: { [key: string]: { total: number; count: number } } = {};
+    // Initialize with ALL CPL for this prodi first
+    const prodiCPL = cplData.filter(c => c.prodiKode === mhs.prodiKode);
+    const overallCPLAchievement: { [key: string]: { total: number; count: number; deskripsi: string } } = {};
     
+    // Initialize all CPL with 0
+    prodiCPL.forEach(cpl => {
+      overallCPLAchievement[cpl.kode] = { 
+        total: 0, 
+        count: 0,
+        deskripsi: cpl.deskripsi 
+      };
+    });
+    
+    // Calculate across ALL semesters that have nilai
     for (let sem = 1; sem <= maxSemester; sem++) {
       const cplSem = hitungNilaiCPLPerSemesterIntegrated(selectedMahasiswa, sem, mhs.prodiKode);
       cplSem.forEach((cpl) => {
-        if (!overallCPLAchievement[cpl.cplKode]) {
-          overallCPLAchievement[cpl.cplKode] = { total: 0, count: 0 };
+        if (overallCPLAchievement[cpl.cplKode]) {
+          overallCPLAchievement[cpl.cplKode].total += cpl.nilai;
+          overallCPLAchievement[cpl.cplKode].count += 1;
         }
-        overallCPLAchievement[cpl.cplKode].total += cpl.nilai;
-        overallCPLAchievement[cpl.cplKode].count += 1;
       });
     }
 
-    const cplOverallData = Object.entries(overallCPLAchievement).map(([kode, data]) => {
-      const cplInfo = cplData.find((c) => c.kode === kode && c.prodiKode === mhs.prodiKode);
-      return {
-        kode,
-        avgNilai: data.count > 0 ? Math.round((data.total / data.count) * 10) / 10 : 0,
-        deskripsi: cplInfo?.deskripsi || '',
-        jumlahSemester: data.count,
-      };
-    });
+    const cplOverallData = Object.entries(overallCPLAchievement).map(([kode, data]) => ({
+      kode,
+      avgNilai: data.count > 0 ? Math.round((data.total / data.count) * 10) / 10 : 0,
+      deskripsi: data.deskripsi,
+      jumlahSemester: data.count,
+    })).sort((a, b) => a.kode.localeCompare(b.kode)); // Sort by CPL code
 
     // Prepare radar chart data
     const radarData = cplOverallData.map((cpl) => ({
@@ -488,13 +496,23 @@ export default function LaporanPage() {
               {/* Overall CPL Achievement - New Chart */}
               {laporanData.cplOverallData && laporanData.cplOverallData.length > 0 && (
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-              <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-blue-100">
-                <h3 className="text-lg font-semibold text-gray-800 mb-2">
-                  Capaian CPL Keseluruhan (Semua Semester)
-                </h3>
-                <p className="text-sm text-gray-600">
-                  Visualisasi pencapaian rata-rata untuk setiap CPL dari seluruh semester yang telah diselesaikan
-                </p>
+              <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-indigo-100">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                      Capaian CPL Keseluruhan (Semua Semester)
+                    </h3>
+                    <p className="text-sm text-gray-600">
+                      Visualisasi pencapaian rata-rata untuk <strong>setiap CPL dari seluruh semester</strong> yang telah diselesaikan
+                    </p>
+                  </div>
+                  <div className="ml-4 px-4 py-2 bg-white rounded-lg border border-indigo-200 shadow-sm">
+                    <div className="text-xs text-gray-500 mb-1">Total Semester</div>
+                    <div className="text-2xl font-bold text-indigo-600">
+                      {Math.max(...(laporanData.cplOverallData.map((c: any) => c.jumlahSemester) || [0]))}
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div className="p-6">
@@ -576,9 +594,14 @@ export default function LaporanPage() {
 
                 {/* CPL Details Table */}
                 <div className="mt-6">
-                  <h4 className="text-md font-semibold text-gray-700 mb-3">
-                    Detail Capaian Per CPL
-                  </h4>
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="text-md font-semibold text-gray-700">
+                      Detail Capaian Per CPL (Agregasi Semua Semester)
+                    </h4>
+                    <span className="text-xs text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                      {laporanData.cplOverallData.filter((c: any) => c.avgNilai > 0).length} / {laporanData.cplOverallData.length} CPL Tercapai
+                    </span>
+                  </div>
                   <div className="overflow-x-auto">
                     <table className="w-full border border-gray-200 rounded-lg overflow-hidden">
                       <thead className="bg-gradient-to-r from-blue-100 to-blue-200">
@@ -612,14 +635,22 @@ export default function LaporanPage() {
                             <td className="px-4 py-3 text-center">
                               <span
                                 className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
-                                  cpl.avgNilai >= 75
+                                  cpl.avgNilai === 0
+                                    ? 'bg-gray-100 text-gray-600'
+                                    : cpl.avgNilai >= 70
                                     ? 'bg-green-100 text-green-800'
-                                    : cpl.avgNilai >= 60
+                                    : cpl.avgNilai >= 50
                                     ? 'bg-yellow-100 text-yellow-800'
                                     : 'bg-red-100 text-red-800'
                                 }`}
                               >
-                                {cpl.avgNilai >= 75 ? '✓ Tercapai' : cpl.avgNilai >= 60 ? '~ Cukup' : '✗ Belum Tercapai'}
+                                {cpl.avgNilai === 0 
+                                  ? '− Belum Ada Data' 
+                                  : cpl.avgNilai >= 70 
+                                  ? '✓ Tercapai' 
+                                  : cpl.avgNilai >= 50 
+                                  ? '~ Cukup' 
+                                  : '✗ Belum Tercapai'}
                               </span>
                             </td>
                           </tr>
@@ -629,17 +660,39 @@ export default function LaporanPage() {
                   </div>
 
                   {/* Summary Info */}
-                  <div className="mt-4 p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg border border-blue-200">
+                  <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200">
+                      <div className="text-xs text-green-700 font-medium mb-1">CPL Tercapai (70-100)</div>
+                      <div className="text-2xl font-bold text-green-800">
+                        {laporanData.cplOverallData.filter((c: any) => c.avgNilai >= 70).length}
+                      </div>
+                    </div>
+                    <div className="p-4 bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg border border-yellow-200">
+                      <div className="text-xs text-yellow-700 font-medium mb-1">CPL Cukup (50-69)</div>
+                      <div className="text-2xl font-bold text-yellow-800">
+                        {laporanData.cplOverallData.filter((c: any) => c.avgNilai >= 50 && c.avgNilai < 70).length}
+                      </div>
+                    </div>
+                    <div className="p-4 bg-gradient-to-br from-red-50 to-red-100 rounded-lg border border-red-200">
+                      <div className="text-xs text-red-700 font-medium mb-1">CPL Belum Tercapai (0-49)</div>
+                      <div className="text-2xl font-bold text-red-800">
+                        {laporanData.cplOverallData.filter((c: any) => c.avgNilai > 0 && c.avgNilai < 50).length}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 p-4 bg-gradient-to-r from-indigo-50 to-purple-100 rounded-lg border border-indigo-200">
                     <div className="flex items-start space-x-2">
-                      <svg className="w-5 h-5 text-blue-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg className="w-5 h-5 text-indigo-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       <div className="text-sm text-gray-700">
-                        <p className="font-semibold mb-1">Catatan Perhitungan:</p>
+                        <p className="font-semibold mb-1"> Cara Perhitungan CPL Keseluruhan:</p>
                         <ul className="list-disc list-inside space-y-1 text-xs">
-                          <li>Nilai CPL dihitung dari rata-rata seluruh semester yang telah diselesaikan</li>
-                          <li>CPL yang muncul di beberapa semester akan dirata-ratakan untuk mendapatkan nilai keseluruhan</li>
-                          <li>Status Tercapai: ≥75 | Cukup: 60-74 | Belum Tercapai: &lt;60</li>
+                          <li><strong>Agregasi multi-semester:</strong> Setiap CPL dihitung dari rata-rata nilai di <strong>seluruh semester</strong> yang telah diselesaikan mahasiswa</li>
+                          <li><strong>Contoh:</strong> Jika CPL1 muncul di semester 1, 3, dan 5 dengan nilai 80, 85, 90 → Rata-rata CPL1 = (80+85+90)/3 = 85</li>
+                          <li><strong>Kolom "Semester Terkait"</strong> menunjukkan berapa semester yang memiliki mata kuliah terkait CPL tersebut</li>
+                          <li>CPL dengan nilai 0 berarti belum ada mata kuliah yang berkontribusi ke CPL tersebut di semester yang sudah diselesaikan</li>
                         </ul>
                       </div>
                     </div>
@@ -712,7 +765,7 @@ export default function LaporanPage() {
                                 : 'bg-red-100 text-red-800'
                             }`}
                           >
-                            {cpl.nilaiCPL >= 75 ? 'Tercapai' : cpl.nilaiCPL >= 60 ? 'Cukup' : 'Belum Tercapai'}
+                            {cpl.nilaiCPL >= 70 ? 'Tercapai' : cpl.nilaiCPL >= 50 ? 'Cukup' : 'Belum Tercapai'}
                           </span>
                         </div>
                       </div>
@@ -1118,14 +1171,14 @@ export default function LaporanPage() {
                       <td className="px-6 py-4 whitespace-nowrap text-center">
                         <span
                           className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                            cpl.avgNilai >= 75
+                            cpl.avgNilai >= 70
                               ? 'bg-green-100 text-green-800'
-                              : cpl.avgNilai >= 60
+                              : cpl.avgNilai >= 50
                               ? 'bg-yellow-100 text-yellow-800'
                               : 'bg-red-100 text-red-800'
                           }`}
                         >
-                          {cpl.avgNilai >= 75 ? 'Tercapai' : cpl.avgNilai >= 60 ? 'Cukup' : 'Belum Tercapai'}
+                          {cpl.avgNilai >= 70 ? 'Tercapai' : cpl.avgNilai >= 50 ? 'Cukup' : 'Belum Tercapai'}
                         </span>
                       </td>
                     </tr>

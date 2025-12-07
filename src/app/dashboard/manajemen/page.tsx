@@ -20,12 +20,12 @@ export default function ManajemenPage() {
   // Listen to nilai updates and storage changes
   useEffect(() => {
     const handleNilaiUpdate = (event: any) => {
-      console.log('📋 Manajemen: Data nilai diupdate', event.detail);
+
       setRefreshKey(prev => prev + 1);
     };
 
     const handleStorageChange = () => {
-      console.log('💾 Manajemen: LocalStorage berubah');
+
       setRefreshKey(prev => prev + 1);
     };
 
@@ -136,9 +136,9 @@ export default function ManajemenPage() {
         avgNilai,
         minNilai: nilaiCPL.length > 0 ? Math.min(...nilaiCPL) : 0,
         maxNilai: nilaiCPL.length > 0 ? Math.max(...nilaiCPL) : 0,
-        tercapai: nilaiCPL.filter(n => n >= 75).length,
-        cukup: nilaiCPL.filter(n => n >= 60 && n < 75).length,
-        belumTercapai: nilaiCPL.filter(n => n < 60).length
+        tercapai: nilaiCPL.filter(n => n >= 70).length,
+        cukup: nilaiCPL.filter(n => n >= 50 && n < 70).length,
+        belumTercapai: nilaiCPL.filter(n => n < 50).length
       };
     });
   };
@@ -218,7 +218,7 @@ export default function ManajemenPage() {
 
       return data;
     } catch (error) {
-      console.error('Error parsing Excel:', error);
+      // Error parsing Excel
       return [];
     }
   };
@@ -309,7 +309,6 @@ export default function ManajemenPage() {
         
         // Skip if NIM or Nama not found
         if (!nim || !nama) {
-          console.warn('Skipping row: missing NIM or Nama', row);
           return;
         }
         
@@ -912,12 +911,12 @@ NIM,Nama,INF105,INF104,INF106
                       
                       <div className="space-y-2 mb-3">
                         <div className="flex justify-between items-center text-xs">
-                          <span className="text-gray-600">Dosen:</span>
-                          <span className="font-medium text-gray-800">{mk.dosen.split(',')[0]}</span>
-                        </div>
-                        <div className="flex justify-between items-center text-xs">
                           <span className="text-gray-600">Semester:</span>
                           <span className="font-medium text-gray-800">{mk.semester}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-xs">
+                          <span className="text-gray-600">SKS:</span>
+                          <span className="font-medium text-gray-800">{mk.sks}</span>
                         </div>
                       </div>
                       
@@ -929,8 +928,8 @@ NIM,Nama,INF105,INF104,INF106
                         <div className="flex justify-between items-center">
                           <span className="text-xs text-gray-600">Rata-rata:</span>
                           <span className={`text-lg font-bold ${
-                            mk.avgNilai >= 75 ? 'text-green-600' :
-                            mk.avgNilai >= 60 ? 'text-yellow-600' :
+                            mk.avgNilai >= 70 ? 'text-green-600' :
+                            mk.avgNilai >= 50 ? 'text-yellow-600' :
                             'text-red-600'
                           }`}>
                             {mk.avgNilai > 0 ? mk.avgNilai : '-'}
@@ -955,8 +954,8 @@ NIM,Nama,INF105,INF104,INF106
                           <div className="w-full bg-gray-200 rounded-full h-2">
                             <div 
                               className={`h-2 rounded-full ${
-                                mk.avgNilai >= 75 ? 'bg-green-500' :
-                                mk.avgNilai >= 60 ? 'bg-yellow-500' :
+                                mk.avgNilai >= 70 ? 'bg-green-500' :
+                                mk.avgNilai >= 50 ? 'bg-yellow-500' :
                                 'bg-red-500'
                               }`}
                               style={{ width: `${(mk.avgNilai / 100) * 100}%` }}
@@ -1042,7 +1041,7 @@ NIM,Nama,INF105,INF104,INF106
                     <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-sm text-green-700 font-medium">Tercapai (≥75)</p>
+                          <p className="text-sm text-green-700 font-medium">Tercapai (70-100)</p>
                           <p className="text-3xl font-bold text-green-700 mt-1">
                             {getCPLStatistics().reduce((sum, cpl) => sum + cpl.tercapai, 0)}
                           </p>
@@ -1058,7 +1057,7 @@ NIM,Nama,INF105,INF104,INF106
                     <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-5 border border-yellow-200">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-sm text-yellow-700 font-medium">Cukup (60-74)</p>
+                          <p className="text-sm text-yellow-700 font-medium">Cukup (50-69)</p>
                           <p className="text-3xl font-bold text-yellow-700 mt-1">
                             {getCPLStatistics().reduce((sum, cpl) => sum + cpl.cukup, 0)}
                           </p>
@@ -1118,8 +1117,8 @@ NIM,Nama,INF105,INF104,INF106
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-center">
                                 <span className={`text-lg font-bold ${
-                                  cpl.avgNilai >= 75 ? 'text-green-600' :
-                                  cpl.avgNilai >= 60 ? 'text-yellow-600' :
+                                  cpl.avgNilai >= 70 ? 'text-green-600' :
+                                  cpl.avgNilai >= 50 ? 'text-yellow-600' :
                                   'text-red-600'
                                 }`}>
                                   {cpl.avgNilai}

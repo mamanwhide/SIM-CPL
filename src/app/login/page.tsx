@@ -45,8 +45,12 @@ export default function LoginPage() {
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
         {/* Header */}
         <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-8 text-center">
-          <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4">
-            <span className="text-blue-600 font-bold text-3xl">UM</span>
+          <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden">
+            <img 
+              src="https://www.unismuh.ac.id/wp-content/uploads/2022/09/cropped-logo-unismuh-official-32x32.png" 
+              alt="Logo Unismuh"
+              className="w-12 h-12 object-contain"
+            />
           </div>
           <h1 className="text-2xl font-bold text-white">Sistem CPL</h1>
           <p className="text-blue-100 text-sm mt-2">Universitas Muhammadiyah Makassar</p>
@@ -101,16 +105,6 @@ export default function LoginPage() {
               {loading ? 'Memproses...' : 'Login'}
             </button>
           </form>
-
-          {/* Demo Credentials */}
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-            <p className="text-xs font-semibold text-gray-700 mb-2">Demo Credentials:</p>
-            <div className="text-xs text-gray-600 space-y-1">
-              <p>• Admin: admin / admin123</p>
-              <p>• Dosen: dosen / dosen123</p>
-              <p>• Kaprodi: kaprodi / kaprodi123</p>
-            </div>
-          </div>
 
           <div className="mt-6 text-center">
             <Link href="/" className="text-sm text-blue-600 hover:text-blue-700">

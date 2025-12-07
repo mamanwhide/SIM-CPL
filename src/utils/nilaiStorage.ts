@@ -7,6 +7,7 @@ export interface NilaiMahasiswaStorage {
   mahasiswaId: string;
   mkKode: string;
   nilaiAkhir: number;
+  semester?: number; // Optional, akan diambil dari mataKuliahData jika tidak ada
   timestamp: string; // ISO string
 }
 

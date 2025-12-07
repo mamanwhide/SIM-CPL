@@ -3,13 +3,13 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { prodiData, mahasiswaData, cplData, mataKuliahData, cpmkData, cpmkToCplMapping } from '@/data/mockData';
-import { hitungNilaiCPLPerSemesterIntegrated, hasInputNilai, getIntegratedMahasiswaList } from '@/utils/dataIntegration';
+import { hitungNilaiCPLPerSemesterIntegrated, hasInputNilai, getIntegratedMahasiswaList, getIntegratedNilaiByMahasiswa } from '@/utils/dataIntegration';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [selectedProdi, setSelectedProdi] = useState('ARS');
-  const [selectedSemester, setSelectedSemester] = useState(2);
+  const [selectedProdi, setSelectedProdi] = useState('IF');
+  const [selectedSemester, setSelectedSemester] = useState(1);
   const [selectedMahasiswa, setSelectedMahasiswa] = useState('');
   const [filteredMahasiswa, setFilteredMahasiswa] = useState<any[]>([]);
   const [cplScores, setCplScores] = useState<any[]>([]);
@@ -19,12 +19,12 @@ export default function DashboardPage() {
   // Listen to nilai updates from import
   useEffect(() => {
     const handleNilaiUpdate = (event: any) => {
-      console.log('📊 Dashboard: Data nilai diupdate', event.detail);
+
       setRefreshKey(prev => prev + 1);
     };
 
     const handleStorageChange = () => {
-      console.log('💾 Dashboard: LocalStorage berubah');
+
       setRefreshKey(prev => prev + 1);
     };
 
@@ -49,13 +49,17 @@ export default function DashboardPage() {
 
   // Filter mahasiswa by prodi (integrated: mockData + localStorage)
   useEffect(() => {
+    console.log(' [DASHBOARD] useEffect: Filtering mahasiswa for prodi:', selectedProdi);
     const integratedMahasiswa = getIntegratedMahasiswaList(selectedProdi);
+    console.log(' [DASHBOARD] Found mahasiswa:', integratedMahasiswa.length, 'mahasiswa');
+    console.log(' [DASHBOARD] First 3 mahasiswa:', integratedMahasiswa.slice(0, 3).map(m => ({ id: m.id, npm: m.npm, nama: m.nama })));
     setFilteredMahasiswa(integratedMahasiswa);
     
     if (integratedMahasiswa.length > 0) {
       // Keep current selection if still valid, otherwise select first
       const currentExists = integratedMahasiswa.find(m => m.id === selectedMahasiswa);
       if (!currentExists) {
+
         setSelectedMahasiswa(integratedMahasiswa[0].id);
       }
     }
@@ -63,18 +67,27 @@ export default function DashboardPage() {
 
   // Calculate CPL scores when mahasiswa or semester changes
   useEffect(() => {
-    if (!selectedMahasiswa) return;
+    if (!selectedMahasiswa) {
+
+      return;
+    }
+
+
 
     const scores = hitungNilaiCPLPerSemesterIntegrated(selectedMahasiswa, selectedSemester, selectedProdi);
     
+
+    
     // Get CPL details for selected prodi
     const prodiCPL = cplData.filter(c => c.prodiKode === selectedProdi);
+
+    
     const detailedScores = prodiCPL.map(cpl => {
       const score = scores.find(s => s.cplKode === cpl.kode);
       const nilai = score ? score.nilai : 0;
       const isRealData = score && score.source !== 'mockData';
       
-      return {
+      const detail = {
         kode: cpl.kode,
         deskripsi: cpl.deskripsi,
         nilai: nilai,
@@ -83,20 +96,40 @@ export default function DashboardPage() {
         source: score ? score.source : 'none',
         isRealData: isRealData,
       };
+      
+      console.log(`  ${cpl.kode}: ${nilai} (${detail.jumlahMK} MK) - ${detail.status}`);
+      
+      return detail;
     });
 
+
+    
     setCplScores(detailedScores);
   }, [selectedMahasiswa, selectedSemester, selectedProdi, refreshKey]); // Add refreshKey to dependencies
 
   // Generate CPL-MK-CPMK Mapping Data
   useEffect(() => {
+    if (!selectedMahasiswa) {
+      setMappingData([]);
+      return;
+    }
+
     // Get CPL for selected prodi
     const prodiCPL = cplData.filter(c => c.prodiKode === selectedProdi);
     
-    // Get MK for selected semester and prodi
+    // ✅ PERBAIKAN: Ambil nilai mahasiswa di semester ini, lalu cari MK-nya
+    const nilaiMhs = getIntegratedNilaiByMahasiswa(selectedMahasiswa);
+    const nilaiSemester = nilaiMhs.filter(n => n.semester === selectedSemester);
+    
+
+    
+    // Get MK yang diambil mahasiswa di semester ini
+    const mkKodesSemester = nilaiSemester.map(n => n.mkKode);
     const mkSemester = mataKuliahData.filter(
-      mk => mk.prodiKode === selectedProdi && mk.semester === selectedSemester
+      mk => mk.prodiKode === selectedProdi && mkKodesSemester.includes(mk.kode)
     );
+    
+
 
     // Build mapping structure
     const mapping = prodiCPL.map(cpl => {
@@ -105,7 +138,7 @@ export default function DashboardPage() {
         mk.cplTerkait.includes(cpl.kode)
       );
 
-      // For each MK, get its CPMK
+      // For each MK, get its CPMK and nilai
       const mkWithCPMK = relatedMK.map(mk => {
         const mkCPMK = cpmkData.filter(c => c.mkKode === mk.kode);
         
@@ -115,9 +148,13 @@ export default function DashboardPage() {
             m.cpmkKode === cpmk.kode && m.cplKode === cpl.kode
           )
         );
+        
+        // Get nilai untuk MK ini
+        const nilaiMK = nilaiSemester.find(n => n.mkKode === mk.kode);
 
         return {
           ...mk,
+          nilai: nilaiMK ? nilaiMK.nilaiAkhir : 0,
           cpmkCount: relevantCPMK.length,
           cpmkList: relevantCPMK
         };
@@ -132,14 +169,14 @@ export default function DashboardPage() {
     });
 
     setMappingData(mapping);
-  }, [selectedProdi, selectedSemester]);
+  }, [selectedProdi, selectedSemester, selectedMahasiswa, refreshKey]);
 
   // Get selected mahasiswa from integrated list
   const selectedMhs = filteredMahasiswa.find(m => m.id === selectedMahasiswa);
   const selectedProdiData = prodiData.find(p => p.kode === selectedProdi);
 
   // Summary statistics
-  const tercapai = cplScores.filter(c => c.nilai >= 75).length;
+  const tercapai = cplScores.filter(c => c.nilai >= 70).length;
   const rataRata = cplScores.length > 0 
     ? Math.round((cplScores.reduce((sum, c) => sum + c.nilai, 0) / cplScores.length) * 10) / 10 
     : 0;
@@ -271,6 +308,24 @@ export default function DashboardPage() {
                   )}
                 </p>
               </div>
+            </div>
+            
+            {/* DEBUG INFO - Visible in UI */}
+            <div className="mt-3 pt-3 border-t border-blue-200">
+              <details className="text-xs">
+                <summary className="cursor-pointer font-semibold text-blue-700 hover:text-blue-900">
+                  🐛 Debug Info (Click to expand)
+                </summary>
+                <div className="mt-2 space-y-1 bg-white p-3 rounded border border-blue-100 font-mono text-xs">
+                  <p><strong>Mahasiswa ID:</strong> {selectedMahasiswa}</p>
+                  <p><strong>Semester:</strong> {selectedSemester}</p>
+                  <p><strong>Prodi:</strong> {selectedProdi}</p>
+                  <p><strong>CPL Scores Count:</strong> {cplScores.length}</p>
+                  <p><strong>Mahasiswa List:</strong> {filteredMahasiswa.length} found</p>
+                  <p><strong>Refresh Key:</strong> {refreshKey}</p>
+                  <p className="text-orange-600"><strong>⚠️ Open browser console (F12) for detailed logs</strong></p>
+                </div>
+              </details>
             </div>
           </div>
         )}

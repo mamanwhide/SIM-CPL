@@ -7,8 +7,12 @@ export default function HomePage() {
       <header className="bg-white shadow-md sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 bg-gradient-to-br from-green-600 to-green-700 rounded-full flex items-center justify-center shadow-lg">
-              <span className="text-white font-bold text-xl">UM</span>
+            <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg overflow-hidden">
+              <img 
+                src="https://www.unismuh.ac.id/wp-content/uploads/2022/09/cropped-logo-unismuh-official-32x32.png" 
+                alt="Logo Unismuh"
+                className="w-10 h-10 object-contain"
+              />
             </div>
             <div>
               <h1 className="text-xl font-bold text-gray-800">Universitas Muhammadiyah Makassar</h1>
@@ -71,16 +75,16 @@ export default function HomePage() {
               <div className="text-gray-600 text-sm">Program Studi</div>
             </div>
             <div className="bg-white rounded-xl p-6 shadow-md text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">8</div>
-              <div className="text-gray-600 text-sm">CPL per Prodi</div>
+              <div className="text-3xl font-bold text-green-600 mb-2">8,025+</div>
+              <div className="text-gray-600 text-sm">Total Mahasiswa</div>
             </div>
             <div className="bg-white rounded-xl p-6 shadow-md text-center">
-              <div className="text-3xl font-bold text-purple-600 mb-2">144+</div>
-              <div className="text-gray-600 text-sm">Total SKS</div>
-            </div>
-            <div className="bg-white rounded-xl p-6 shadow-md text-center">
-              <div className="text-3xl font-bold text-orange-600 mb-2">69</div>
+              <div className="text-3xl font-bold text-purple-600 mb-2">1,237+</div>
               <div className="text-gray-600 text-sm">Mata Kuliah</div>
+            </div>
+            <div className="bg-white rounded-xl p-6 shadow-md text-center">
+              <div className="text-3xl font-bold text-orange-600 mb-2">362K+</div>
+              <div className="text-gray-600 text-sm">Data Nilai</div>
             </div>
           </div>
         </div>
@@ -108,10 +112,16 @@ export default function HomePage() {
                   </svg>
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">Teknik Informatika</h3>
-                <p className="text-gray-700 text-sm mb-3">S1 Teknik Informatika (INF)</p>
-                <div className="flex items-center text-sm text-gray-600 space-x-4">
-                  <span>📚 69 MK</span>
-                  <span>⏱️ 144 SKS</span>
+                <p className="text-gray-700 text-sm mb-3">S1 Teknik Informatika (IF)</p>
+                <div className="flex flex-col space-y-1 text-sm text-gray-600">
+                  <div className="flex items-center justify-between">
+                    <span> Mahasiswa:</span>
+                    <span className="font-semibold">1,050+</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span> Mata Kuliah:</span>
+                    <span className="font-semibold">111 MK</span>
+                  </div>
                 </div>
               </div>
 
@@ -124,9 +134,15 @@ export default function HomePage() {
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">Arsitektur</h3>
                 <p className="text-gray-700 text-sm mb-3">S1 Arsitektur (ARS)</p>
-                <div className="flex items-center text-sm text-gray-600 space-x-4">
-                  <span>📚 50+ MK</span>
-                  <span>⏱️ 145 SKS</span>
+                <div className="flex flex-col space-y-1 text-sm text-gray-600">
+                  <div className="flex items-center justify-between">
+                    <span> Mahasiswa:</span>
+                    <span className="font-semibold">655+</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span> Mata Kuliah:</span>
+                    <span className="font-semibold">165 MK</span>
+                  </div>
                 </div>
               </div>
 
@@ -137,26 +153,38 @@ export default function HomePage() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">PWK</h3>
-                <p className="text-gray-700 text-sm mb-3">S1 Perencanaan Wilayah Kota</p>
-                <div className="flex items-center text-sm text-gray-600 space-x-4">
-                  <span>📚 50+ MK</span>
-                  <span>⏱️ 144 SKS</span>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">Planologi</h3>
+                <p className="text-gray-700 text-sm mb-3">S1 Perencanaan Wilayah Kota (PWK)</p>
+                <div className="flex flex-col space-y-1 text-sm text-gray-600">
+                  <div className="flex items-center justify-between">
+                    <span> Mahasiswa:</span>
+                    <span className="font-semibold">137+</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span> Mata Kuliah:</span>
+                    <span className="font-semibold">102 MK</span>
+                  </div>
                 </div>
               </div>
 
-              {/* Sipil */}
+              {/* Teknik Pengairan */}
               <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-6 border-2 border-orange-200 hover:border-orange-400 transition-all hover:shadow-lg">
                 <div className="w-12 h-12 bg-orange-600 rounded-lg flex items-center justify-center mb-4">
                   <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">Teknik Sipil</h3>
-                <p className="text-gray-700 text-sm mb-3">S1 Teknik Sipil (SIP)</p>
-                <div className="flex items-center text-sm text-gray-600 space-x-4">
-                  <span>📚 50+ MK</span>
-                  <span>⏱️ 144 SKS</span>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">Teknik Pengairan</h3>
+                <p className="text-gray-700 text-sm mb-3">S1 Teknik Pengairan (TPG)</p>
+                <div className="flex flex-col space-y-1 text-sm text-gray-600">
+                  <div className="flex items-center justify-between">
+                    <span> Mahasiswa:</span>
+                    <span className="font-semibold">3,523+</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span> Mata Kuliah:</span>
+                    <span className="font-semibold">391 MK</span>
+                  </div>
                 </div>
               </div>
 
@@ -168,10 +196,47 @@ export default function HomePage() {
                   </svg>
                 </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">Teknik Elektro</h3>
-                <p className="text-gray-700 text-sm mb-3">S1 Teknik Elektro (ELK)</p>
-                <div className="flex items-center text-sm text-gray-600 space-x-4">
-                  <span>📚 50+ MK</span>
-                  <span>⏱️ 144 SKS</span>
+                <p className="text-gray-700 text-sm mb-3">S1 Teknik Elektro (TEL)</p>
+                <div className="flex flex-col space-y-1 text-sm text-gray-600">
+                  <div className="flex items-center justify-between">
+                    <span> Mahasiswa:</span>
+                    <span className="font-semibold">2,690+</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span> Mata Kuliah:</span>
+                    <span className="font-semibold">468 MK</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Info Box - Data Statistics */}
+            <div className="mt-12 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-2xl p-8 border-2 border-indigo-200 shadow-lg">
+              <div className="flex items-start space-x-4">
+                <div className="w-12 h-12 bg-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-gray-900 mb-3"> Tentang Data Sistem</h3>
+                  <div className="space-y-2 text-sm text-gray-700">
+                    <p className="leading-relaxed">
+                      Sistem ini dibangun berdasarkan <strong>data historis lengkap dari FT.csv</strong> yang mencakup:
+                    </p>
+                    <ul className="list-disc list-inside space-y-1 ml-4">
+                      <li><strong>8,025+ mahasiswa</strong> dari 5 program studi Fakultas Teknik</li>
+                      <li><strong>1,237+ mata kuliah</strong> yang telah diajarkan</li>
+                      <li><strong>362,261 data nilai</strong> terekam dari berbagai angkatan</li>
+                    </ul>
+                    <div className="mt-4 p-4 bg-white/70 rounded-lg border border-indigo-200">
+                      <p className="text-xs text-gray-600 mb-2"> <strong>Mode Demo:</strong></p>
+                      <p className="text-xs text-gray-600">
+                        Untuk performa optimal, sistem demo saat ini menggunakan <strong>dataset ringan (24 mahasiswa terpilih)</strong> 
+                        yang mewakili setiap prodi dengan data semester 1-8 lengkap. Dataset penuh dapat diaktifkan untuk analisis mendalam.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -483,8 +548,12 @@ export default function HomePage() {
             {/* About */}
             <div className="md:col-span-2">
               <div className="flex items-center space-x-3 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-green-600 to-green-700 rounded-full flex items-center justify-center">
-                  <span className="text-white font-bold">UM</span>
+                <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center overflow-hidden">
+                  <img 
+                    src="https://www.unismuh.ac.id/wp-content/uploads/2022/09/cropped-logo-unismuh-official-32x32.png" 
+                    alt="Logo Unismuh"
+                    className="w-8 h-8 object-contain"
+                  />
                 </div>
                 <div>
                   <h3 className="font-bold text-lg">Sistem Management CPL</h3>

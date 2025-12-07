@@ -24,12 +24,12 @@ export default function InputNilaiPage() {
   // Listen to nilai updates from import
   useEffect(() => {
     const handleNilaiUpdate = (event: any) => {
-      console.log('📝 Input Nilai: Data nilai diupdate', event.detail);
+
       setRefreshKey(prev => prev + 1);
     };
 
     const handleStorageChange = () => {
-      console.log('💾 Input Nilai: LocalStorage berubah');
+
       setRefreshKey(prev => prev + 1);
     };
 

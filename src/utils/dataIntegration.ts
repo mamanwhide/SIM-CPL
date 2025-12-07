@@ -3,13 +3,14 @@
  * Prioritas: localStorage > mockData
  */
 
-import { nilaiMahasiswaData, mataKuliahData, cpmkData, cpmkToCplMapping, cplData, mahasiswaData } from '@/data/mockData';
+import { nilaiData, mataKuliahData, cpmkData, cpmkToCplMapping, cplData, mahasiswaData } from '@/data/mockData';
 import { getAllNilai, getAllImportedMahasiswa, type NilaiMahasiswaStorage } from './nilaiStorage';
 
 export interface IntegratedNilai {
   mahasiswaId: string;
   mkKode: string;
   nilaiAkhir: number;
+  semester: number;
   source: 'localStorage' | 'mockData';
   timestamp?: string;
 }
@@ -41,6 +42,7 @@ export function getCombinedNilaiData(): IntegratedNilai[] {
       mahasiswaId: nilai.mahasiswaId,
       mkKode: nilai.mkKode,
       nilaiAkhir: nilai.nilaiAkhir,
+      semester: nilai.semester || 1,
       source: 'localStorage',
       timestamp: nilai.timestamp,
     });
@@ -48,13 +50,14 @@ export function getCombinedNilaiData(): IntegratedNilai[] {
   });
   
   // Then add mockData that's not already in localStorage
-  nilaiMahasiswaData.forEach((nilai) => {
+  nilaiData.forEach((nilai) => {
     const key = `${nilai.mahasiswaId}-${nilai.mkKode}`;
     if (!processedKeys.has(key)) {
       combined.push({
         mahasiswaId: nilai.mahasiswaId,
         mkKode: nilai.mkKode,
         nilaiAkhir: nilai.nilaiAkhir,
+        semester: nilai.semester || 1,
         source: 'mockData',
       });
     }
@@ -174,20 +177,32 @@ export function hitungNilaiCPLPerSemesterIntegrated(
   prodiKode: string
 ): { cplKode: string; nilai: number; jumlahMK: number; source: string }[] {
   
+  // CPL Calculation for semester
+  
   // Get integrated nilai for this mahasiswa
   const nilaiMhs = getIntegratedNilaiByMahasiswa(mahasiswaId);
+
   
-  // Filter MK for this semester and prodi
-  const mkDiSemester = mataKuliahData.filter(
-    (mk) => mk.semester === semester && mk.prodiKode === prodiKode
-  );
-  
-  // Get nilai for MK in this semester
-  const nilaiMKSemester = nilaiMhs.filter((n) =>
-    mkDiSemester.some((mk) => mk.kode === n.mkKode)
-  );
+  // ✅ PERBAIKAN: Filter nilai berdasarkan semester dari nilaiData, bukan mk.semester
+  // Karena mahasiswa bisa mengambil MK di semester berbeda dari kurikulum
+  const nilaiMKSemester = nilaiMhs.filter((n) => n.semester === semester);
+
   
   if (nilaiMKSemester.length === 0) {
+    return [];
+  }
+  
+
+  
+  // Get mata kuliah yang diambil di semester ini
+  const mkKodesDiSemester = nilaiMKSemester.map(n => n.mkKode);
+  const mkDiSemester = mataKuliahData.filter(mk => 
+    mkKodesDiSemester.includes(mk.kode) && mk.prodiKode === prodiKode
+  );
+  
+
+  
+  if (mkDiSemester.length === 0) {
     return [];
   }
   
@@ -258,7 +273,7 @@ export function hitungNilaiCPLPerSemesterIntegrated(
   });
   
   // Step 3: Calculate final weighted average for each CPL
-  return Object.entries(cplScores).map(([cplKode, data]) => {
+  const results = Object.entries(cplScores).map(([cplKode, data]) => {
     // Weighted average: Σ(Nilai × Bobot) / Σ(Bobot)
     const weightedAvg = data.totalWeight > 0 
       ? data.weightedSum / data.totalWeight 
@@ -273,6 +288,10 @@ export function hitungNilaiCPLPerSemesterIntegrated(
       source: hasLocalStorage ? 'localStorage' : 'mockData',
     };
   });
+  
+
+  
+  return results;
 }
 
 /**
@@ -292,17 +311,19 @@ export function getNilaiGroupedBySemester(mahasiswaId: string, prodiKode: string
   nilaiMhs.forEach((nilai) => {
     const mk = mataKuliahData.find((m) => m.kode === nilai.mkKode && m.prodiKode === prodiKode);
     if (mk) {
-      if (!grouped[mk.semester]) {
-        grouped[mk.semester] = {
+      // ✅ PERBAIKAN: Gunakan semester dari nilai, bukan mk.semester
+      const semester = nilai.semester;
+      if (!grouped[semester]) {
+        grouped[semester] = {
           nilai: [],
           mataKuliah: [],
           totalSKS: 0,
           avgNilai: 0,
         };
       }
-      grouped[mk.semester].nilai.push(nilai);
-      grouped[mk.semester].mataKuliah.push(mk);
-      grouped[mk.semester].totalSKS += mk.sks;
+      grouped[semester].nilai.push(nilai);
+      grouped[semester].mataKuliah.push(mk);
+      grouped[semester].totalSKS += mk.sks;
     }
   });
   

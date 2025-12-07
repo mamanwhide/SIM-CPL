@@ -24,3 +24,7 @@ dist/
 
 # OS
 .DS_Store
+
+# Data files (large)
+parsedData.json
+Data-Example/*.csv
